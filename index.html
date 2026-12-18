@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>Uchiha</title>
+<link rel="icon" type="image/png" href="/assets/uch-logo.png" />
+<link rel="apple-touch-icon" href="/assets/uch-logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #000000;
+    --panel: rgba(10, 3, 4, 0.90);
+    --card: rgba(16, 5, 7, 0.92);
+    --border: rgba(255, 0, 0, 0.22);
+    --border-soft: rgba(255, 228, 230, 0.08);
+    --accent: #FF0000;
+    --accent-deep: #9E0000;
+    --accent-soft: #FFB4BA;
+    --accent-glow: rgba(255, 0, 0, 0.40);
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --text: #FFF5F6;
+    --muted: #B89A9E;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { touch-action: manipulation; }
+  body {
+    font-family: 'Roboto', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    position: relative;
+    overflow-x: hidden;
+  }
+  button, select, input { font-family: inherit; }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 12%, rgba(255, 0, 0, 0.20) 0%, rgba(0, 0, 0, 0.88) 58%, #000000 100%),
+      url('/assets/uch-bg.jpg') center center / cover no-repeat;
+    opacity: 0.30;
+    filter: saturate(1.15) contrast(1.08);
+    pointer-events: none;
+    z-index: -1;
+  }
+  .shell { max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; position: relative; }
+  .topbar {
+    background: linear-gradient(135deg, rgba(22, 4, 7, 0.94) 0%, rgba(5, 1, 2, 0.96) 100%);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-top-color: rgba(255, 180, 186, 0.16);
+    border-radius: 16px;
+    padding: 14px 20px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.90), 0 0 28px rgba(255, 0, 0, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .brand { display: flex; align-items: center; justify-content: center; gap: 14px; grid-column: 2; }
+  .brand-logo {
+    height: 44px;
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 0 12px rgba(255, 0, 0, 0.65));
+  }
+  .brand h1 {
+    font-size: 1.15rem;
+    letter-spacing: 0.10em;
+    font-weight: 800;
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFB8BE 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand span { font-size: 0.78rem; color: var(--muted); display: block; margin-top: 2px; }
+  .telemetry { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; grid-column: 3; }
+  @media (max-width: 720px) {
+    .topbar { grid-template-columns: 1fr; justify-items: center; }
+    .brand { grid-column: 1; }
+    .telemetry { grid-column: 1; justify-content: center; }
+  }
+  .pill {
+    font-size: 0.78rem;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(8, 2, 3, 0.90);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pill strong { color: var(--text); font-weight: 600; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+  .dot.ok { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .master-bar {
+    background: linear-gradient(135deg, rgba(255, 0, 0, 0.16) 0%, rgba(12, 3, 4, 0.94) 55%, rgba(4, 1, 1, 0.97) 100%);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 0, 0, 0.48);
+    border-radius: 16px;
+    padding: 14px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85), 0 0 24px rgba(255, 0, 0, 0.12), inset 0 1px 0 rgba(255, 180, 186, 0.10);
+  }
+  .master-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn {
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, #160709 0%, #090203 100%);
+    color: var(--text);
+    padding: 9px 15px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s ease;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .btn:hover { border-color: #FF0000; box-shadow: 0 0 14px rgba(255, 0, 0, 0.25); transform: translateY(-1px); }
+  .btn.primary {
+    background: linear-gradient(180deg, #FF0000 0%, #A80000 100%);
+    border-color: #FF0000;
+    color: #fff;
+    box-shadow: 0 4px 20px var(--accent-glow), inset 0 1px 0 rgba(255, 220, 220, 0.30);
+  }
+  .btn.primary.active { background: linear-gradient(180deg, #22c55e 0%, #15803d 100%); border-color: var(--green); box-shadow: 0 4px 18px rgba(34,197,94,0.32); }
+  .btn.danger { border-color: rgba(255, 0, 0, 0.55); color: #FF4D4D; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab {
+    background: linear-gradient(180deg, rgba(18, 5, 7, 0.92) 0%, rgba(8, 2, 3, 0.95) 100%);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 9px 17px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .15s;
+  }
+  .tab:hover { color: var(--text); border-color: rgba(255, 0, 0, 0.5); }
+  .tab.active {
+    background: linear-gradient(180deg, #FF0000 0%, #9E0000 100%);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 18px var(--accent-glow);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 14px; }
+  .card {
+    background: linear-gradient(180deg, rgba(16, 4, 6, 0.92) 0%, rgba(6, 1, 2, 0.96) 100%);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-top-color: rgba(255, 180, 186, 0.12);
+    border-radius: 15px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  .card-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #FFE5E7;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .badge {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(255, 0, 0, 0.16);
+    color: #FF3333;
+    border: 1px solid rgba(255, 0, 0, 0.45);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.87rem;
+    min-height: 36px;
+  }
+  .row label { color: #F2DFE1; cursor: pointer; flex: 1; min-width: 0; line-height: 1.3; }
+  .switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider-sw {
+    position: absolute; inset: 0;
+    background: #1a090b;
+    border-radius: 999px;
+    transition: .18s;
+    cursor: pointer;
+    border: 1px solid rgba(255, 0, 0, 0.28);
+  }
+  .slider-sw::before {
+    content: "";
+    position: absolute;
+    width: 20px; height: 20px;
+    left: 2px; top: 2px;
+    border-radius: 50%;
+    background: #c7d0e6;
+    transition: .18s;
+  }
+  .switch input:checked + .slider-sw {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 10px var(--accent-glow);
+  }
+  .switch input:checked + .slider-sw::before { transform: translateX(20px); background: #fff; }
+  .range-wrap { display: flex; flex-direction: column; gap: 6px; padding: 2px 0; }
+  .range-head { display: flex; justify-content: space-between; font-size: 0.83rem; color: var(--muted); }
+  .range-head strong { color: var(--text); }
+  input[type="range"] {
+    width: 100%;
+    height: 28px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    background: transparent;
+  }
+  select {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.84rem;
+    outline: none;
+    max-width: 52%;
+    min-height: 38px;
+  }
+  input[type="color"] {
+    width: 44px; height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  @media (max-width: 600px) {
+    body {
+      padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    }
+    .shell { gap: 12px; }
+    .topbar { padding: 12px 14px; border-radius: 14px; gap: 10px; }
+    .brand-logo { height: 36px; }
+    .master-bar {
+      padding: 12px 14px;
+      border-radius: 14px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .master-bar > div:first-child {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch !important;
+      gap: 10px !important;
+      width: 100%;
+    }
+    #masterToggleBtn {
+      width: 100%;
+      min-height: 46px;
+      font-size: 0.92rem;
+    }
+    .master-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+    .master-actions .btn {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 8px;
+      text-align: center;
+      font-size: 0.82rem;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .tab {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 8px;
+      font-size: 0.82rem;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tab-panel.active { grid-template-columns: 1fr; gap: 12px; }
+    .card { padding: 14px; border-radius: 14px; gap: 12px; }
+    .row { min-height: 42px; font-size: 0.88rem; }
+    select { max-width: 50%; min-height: 40px; font-size: 0.84rem; }
+    .btn { min-height: 42px; }
+    .toast { left: 12px; right: 12px; bottom: max(14px, env(safe-area-inset-bottom)); text-align: center; }
+    .auth-card { padding: 22px 18px; }
+    .auth-logo { width: 120px; }
+  }
+  .toast {
+    position: fixed; bottom: 18px; right: 18px;
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); padding: 10px 16px; border-radius: 10px;
+    font-size: 0.84rem; opacity: 0; transform: translateY(10px);
+    transition: .2s; pointer-events: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 360px;
+    background: linear-gradient(180deg, #120406 0%, #050102 100%);
+    border: 1px solid rgba(255, 0, 0, 0.45);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.95), 0 0 32px rgba(255, 0, 0, 0.18);
+    text-align: center;
+  }
+  .modal-title { font-size: 1rem; font-weight: 700; color: #FFE5E7; letter-spacing: 0.04em; }
+  .modal-sub { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+  .qr-wrap {
+    background: #ffffff;
+    padding: 12px;
+    border-radius: 12px;
+    border: 2px solid #FF0000;
+    box-shadow: 0 0 20px rgba(255, 0, 0, 0.25);
+  }
+  .url-box {
+    width: 100%;
+    background: #080203;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #FFB8BE;
+    word-break: break-all;
+  }
+  .auth-screen {
+    position: fixed; inset: 0; z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at 50% 20%, rgba(255, 0, 0, 0.18) 0%, #050102 58%, #000000 100%);
+  }
+  .auth-card {
+    width: 100%; max-width: 390px;
+    background: linear-gradient(180deg, rgba(18, 4, 6, 0.96) 0%, rgba(6, 1, 2, 0.98) 100%);
+    border: 1px solid rgba(255, 0, 0, 0.42);
+    border-top-color: rgba(255, 180, 186, 0.18);
+    border-radius: 18px;
+    padding: 28px 24px;
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95), 0 0 36px rgba(255, 0, 0, 0.18);
+    text-align: center;
+  }
+  .auth-logo {
+    width: 150px; height: auto; object-fit: contain;
+    filter: drop-shadow(0 0 18px rgba(255, 0, 0, 0.65));
+  }
+  .auth-title {
+    font-size: 1.15rem; font-weight: 900; letter-spacing: 0.12em;
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFB8BE 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .auth-sub { font-size: 0.82rem; color: var(--muted); }
+  .auth-input {
+    width: 100%;
+    background: #080203;
+    border: 1px solid rgba(255, 0, 0, 0.35);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-size: 0.92rem;
+    font-weight: 500;
+    outline: none;
+    text-align: center;
+    letter-spacing: 0.04em;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .auth-input:focus {
+    border-color: #FF0000;
+    box-shadow: 0 0 14px rgba(255, 0, 0, 0.28);
+  }
+  .auth-btn {
+    width: 100%; padding: 12px; font-size: 0.92rem; letter-spacing: 0.06em;
+  }
+  .auth-err {
+    font-size: 0.82rem; color: #ff5c6c; min-height: 18px; font-weight: 500;
+  }
+  .intro-screen {
+    position: fixed; inset: 0; z-index: 250;
+    background: #000000;
+    display: none; align-items: center; justify-content: center;
+  }
+  .intro-screen.active { display: flex; }
+  .intro-video {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .intro-skip {
+    position: fixed; bottom: 24px; right: 24px; z-index: 260;
+    background: rgba(10, 2, 3, 0.78);
+    border: 1px solid rgba(255, 0, 0, 0.55);
+    color: #FFE5E7;
+    padding: 8px 16px; border-radius: 999px;
+    font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    backdrop-filter: blur(8px);
+  }
+  .intro-skip:hover { border-color: #FF0000; background: rgba(255, 0, 0, 0.28); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="loginScreen" class="auth-screen">
+  <div class="auth-card">
+    <img class="auth-logo" src="/assets/uch-logo.png" alt="UCH" />
+    <div class="auth-title">UCHIHA</div>
+    <div class="auth-sub">Insira seu HWID para verificar a licença e acessar o painel</div>
+    <input id="hwidInput" class="auth-input" type="text" placeholder="Seu HWID / ID de Acesso" autocomplete="off" onkeydown="if(event.key==='Enter')verifyLogin()" />
+    <button id="loginBtn" class="btn primary auth-btn" onclick="verifyLogin()">VERIFICAR E ENTRAR</button>
+    <div id="authStatus" class="auth-err"></div>
+  </div>
+</div>
+
+<div id="introScreen" class="intro-screen">
+  <video id="introVideo" class="intro-video" playsinline preload="auto" src="/assets/intro.mp4" onended="finishIntro()"></video>
+  <button class="intro-skip" onclick="finishIntro()">Pular Intro</button>
+</div>
+
+<div id="mainShell" class="shell hidden">
+  <div class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="/assets/uch-logo.png" alt="UCH" />
+      <div>
+        <h1>Uchiha</h1>
+      </div>
+    </div>
+    <div class="telemetry">
+      <div class="pill"><span class="dot" id="connDot"></span><strong id="connStatus">Conectando...</strong></div>
+      <div class="pill">Players: <strong id="playerVal">0</strong></div>
+    </div>
+  </div>
+
+  <div class="master-bar">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+      <button id="masterToggleBtn" class="btn primary" onclick="toggleMaster()">ATIVAR FUNÇÕES (OFF)</button>
+      <div class="row" style="gap:8px;">
+        <label for="stream_mode">Stream Proof</label>
+        <label class="switch"><input type="checkbox" id="stream_mode" onchange="patchBool('stream_mode', this.checked)"><span class="slider-sw"></span></label>
+      </div>
+    </div>
+    <div class="master-actions">
+      <button class="btn" onclick="openMobileModal()">Celular</button>
+      <button class="btn" onclick="doAction('cleaner')">Cleaner</button>
+      <button class="btn danger" onclick="doAction('exit')">Encerrar</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="openTab('combat', this)">Combate (Aimbot)</button>
+    <button class="tab" onclick="openTab('visuals', this)">Visuais (ESP)</button>
+    <button class="tab" onclick="openTab('misc', this)">Misc &amp; Exploits</button>
+    <button class="tab" onclick="openTab('colors', this)">Cores &amp; Sistema</button>
+  </div>
+
+  <!-- COMBAT TAB -->
+  <div id="tab-combat" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">Aimbot Legit</div>
+      <div class="row"><label for="aim_legit">Aimbot Legit (Ombro Esquerdo)</label><label class="switch"><input type="checkbox" id="aim_legit" onchange="patchBool('aim_legit', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="row"><label for="aim_neck">Aimbot Clavícula (Neck)</label><label class="switch"><input type="checkbox" id="aim_neck" onchange="patchBool('aim_neck', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="row"><label for="aim_assistance_enabled">Aim Assist</label><label class="switch"><input type="checkbox" id="aim_assistance_enabled" onchange="patchBool('aim_assistance_enabled', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="row"><label for="precision_aim_risk">Precision Aim</label><label class="switch"><input type="checkbox" id="precision_aim_risk" onchange="patchBool('precision_aim_risk', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="row">
+        <label for="legit_bone_idx">Osso Alvo</label>
+        <select id="legit_bone_idx" onchange="patchInt('legit_bone_idx', this.value)">
+          <option value="0">Cabeça (Head)</option>
+          <option value="1">Clavícula (Neck)</option>
+          <option value="2">Peito (Chest)</option>
+          <option value="3">Ombro Esquerdo (Left Shoulder)</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="delay_idx">Delay de Puxada</label>
+        <select id="delay_idx" onchange="patchInt('delay_idx', this.value)">
+          <option value="0">0 ms</option>
+          <option value="1">10 ms</option>
+          <option value="2">25 ms</option>
+          <option value="3">50 ms</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="mode_idx">Modo de Alcance</label>
+        <select id="mode_idx" onchange="patchInt('mode_idx', this.value)">
+          <option value="0">Full Screen</option>
+          <option value="1">FOV Circle</option>
+          <option value="2">Distância</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="aim_mode_idx">Estilo Visual</label>
+        <select id="aim_mode_idx" onchange="patchInt('aim_mode_idx', this.value)">
+          <option value="0">Highlight Alvo</option>
+          <option value="1">Padrão</option>
+          <option value="2">SnapLine</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="aim_keybind">Tecla de Ativação</label>
+        <select id="aim_keybind" onchange="patchInt('aim_keybind', this.value)">
+          <option value="1">Left Mouse (LButton)</option>
+          <option value="2">Right Mouse (RButton)</option>
+          <option value="4">Middle Mouse</option>
+          <option value="5">Mouse 4</option>
+          <option value="6">Mouse 5</option>
+          <option value="16">Shift</option>
+          <option value="17">Ctrl</option>
+          <option value="18">Alt</option>
+          <option value="20">Caps Lock</option>
+          <option value="32">Space</option>
+          <option value="69">Tecla E</option>
+          <option value="70">Tecla F</option>
+          <option value="81">Tecla Q</option>
+          <option value="0">Sempre Ativo</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Aimbot Memory &amp; Silent <span class="badge">Rage</span></div>
+      <div class="row"><label for="aimbot_mem_enabled">Aimbot Memory</label><label class="switch"><input type="checkbox" id="aimbot_mem_enabled" onchange="patchBool('aimbot_mem_enabled', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="range-wrap">
+        <div class="range-head"><span>Memory FOV</span><strong id="mem_fov_lbl">50</strong></div>
+        <input type="range" id="mem_fov" min="10" max="360" step="1" oninput="patchFloat('mem_fov', this.value, 'mem_fov_lbl')">
+      </div>
+      <div class="range-wrap">
+        <div class="range-head"><span>Memory Distância (m)</span><strong id="mem_dist_lbl">50</strong></div>
+        <input type="range" id="mem_dist" min="10" max="300" step="1" oninput="patchFloat('mem_dist', this.value, 'mem_dist_lbl')">
+      </div>
+      <div class="row"><label for="mem_fov_circle">Mostrar FOV Memory</label><label class="switch"><input type="checkbox" id="mem_fov_circle" onchange="patchBool('mem_fov_circle', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="row"><label for="precision_memory">Precision Memory</label><label class="switch"><input type="checkbox" id="precision_memory" onchange="patchBool('precision_memory', this.checked)"><span class="slider-sw"></span></label></div>
+      <hr style="border:0;border-top:1px solid var(--border);margin:4px 0;">
+      <div class="row"><label for="silent_aim">Silent Aim</label><label class="switch"><input type="checkbox" id="silent_aim" onchange="patchBool('silent_aim', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="range-wrap">
+        <div class="range-head"><span>Silent FOV</span><strong id="silent_fov_lbl">80</strong></div>
+        <input type="range" id="silent_fov" min="10" max="360" step="1" oninput="patchFloat('silent_fov', this.value, 'silent_fov_lbl')">
+      </div>
+      <div class="range-wrap">
+        <div class="range-head"><span>Silent Distância (m)</span><strong id="silent_dist_lbl">100</strong></div>
+        <input type="range" id="silent_dist" min="10" max="300" step="1" oninput="patchFloat('silent_dist', this.value, 'silent_dist_lbl')">
+      </div>
+      <div class="row"><label for="silent_fov_circle">Mostrar FOV Silent</label><label class="switch"><input type="checkbox" id="silent_fov_circle" onchange="patchBool('silent_fov_circle', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="row"><label for="silent_miss_chance">Miss Chance (Humanizar)</label><label class="switch"><input type="checkbox" id="silent_miss_chance" onchange="patchBool('silent_miss_chance', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="row"><label for="silent_head_trick">Head Trick</label><label class="switch"><input type="checkbox" id="silent_head_trick" onchange="patchBool('silent_head_trick', this.checked)"><span class="slider-sw"></span></label></div>
+    </div>
+  </div>
+
+  <!-- VISUALS TAB -->
+  <div id="tab-visuals" class="tab-panel">
+    <div class="card">
+      <div class="card-title">ESP Principal</div>
+      <div class="row"><label for="esp_enabled">Ativar ESP</label><label class="switch"><input type="checkbox" id="esp_enabled" onchange="patchBool('esp_enabled', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="row"><label for="esp_box">ESP Box</label><label class="switch"><input type="checkbox" id="esp_box" onchange="patchBool('esp_box', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="row">
+        <label for="box_style_idx">Estilo da Box</label>
+        <select id="box_style_idx" onchange="patchInt('box_style_idx', this.value)">
+          <option value="0">2D Box</option>
+          <option value="1">Corner Box</option>
+        </select>
+      </div>
+      <div class="row"><label for="esp_skeleton">ESP Esqueleto (Skeleton)</label><label class="switch"><input type="checkbox" id="esp_skeleton" onchange="patchBool('esp_skeleton', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="row"><label for="esp_health_bar">Barra de Vida (HP)</label><label class="switch"><input type="checkbox" id="esp_health_bar" onchange="patchBool('esp_health_bar', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="row"><label for="esp_snap_lines">Linhas (Snaplines)</label><label class="switch"><input type="checkbox" id="esp_snap_lines" onchange="patchBool('esp_snap_lines', this.checked)"><span class="slider-sw"></span></label></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Informações &amp; Alertas</div>
+      <div class="row"><label for="esp_name">Nomes</label><label class="switch"><input type="checkbox" id="esp_name" onchange="patchBool('esp_name', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="row"><label for="esp_distance">Distância</label><label class="switch"><input type="checkbox" id="esp_distance" onchange="patchBool('esp_distance', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="row"><label for="esp_head_dot">Ponto na Cabeça (Head Dot)</label><label class="switch"><input type="checkbox" id="esp_head_dot" onchange="patchBool('esp_head_dot', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="row"><label for="esp_enemy_warning">Alerta de Inimigo Próximo</label><label class="switch"><input type="checkbox" id="esp_enemy_warning" onchange="patchBool('esp_enemy_warning', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="row"><label for="esp_alive_count">Contador de Vivos</label><label class="switch"><input type="checkbox" id="esp_alive_count" onchange="patchBool('esp_alive_count', this.checked)"><span class="slider-sw"></span></label></div>
+    </div>
+  </div>
+
+  <!-- MISC TAB -->
+  <div id="tab-misc" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Armas &amp; Memória</div>
+      <div class="row"><label for="no_recoil">No Recoil</label><label class="switch"><input type="checkbox" id="no_recoil" onchange="patchBool('no_recoil', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="row"><label for="no_hit_delay">No Hit Delay</label><label class="switch"><input type="checkbox" id="no_hit_delay" onchange="patchBool('no_hit_delay', this.checked)"><span class="slider-sw"></span></label></div>
+    </div>
+    <div class="card">
+      <div class="card-title">SpinBot / Anti-Aim</div>
+      <div class="row"><label for="spinbot">SpinBot Visual</label><label class="switch"><input type="checkbox" id="spinbot" onchange="patchBool('spinbot', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="row"><label for="anti_aim">Anti-Aim</label><label class="switch"><input type="checkbox" id="anti_aim" onchange="patchBool('anti_aim', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="range-wrap">
+        <div class="range-head"><span>Velocidade Spin</span><strong id="spinbot_speed_lbl">50</strong></div>
+        <input type="range" id="spinbot_speed" min="0" max="100" step="1" oninput="patchFloat('spinbot_speed', this.value, 'spinbot_speed_lbl')">
+      </div>
+      <div class="row">
+        <label for="spinbot_direction_idx">Direção</label>
+        <select id="spinbot_direction_idx" onchange="patchInt('spinbot_direction_idx', this.value)">
+          <option value="0">Horário</option>
+          <option value="1">Anti-Horário</option>
+          <option value="2">Jitter</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="spinbot_pitch_idx">Pitch</label>
+        <select id="spinbot_pitch_idx" onchange="patchInt('spinbot_pitch_idx', this.value)">
+          <option value="0">Normal</option>
+          <option value="1">Down</option>
+          <option value="2">Up</option>
+          <option value="3">Jitter</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLORS & SYSTEM TAB -->
+  <div id="tab-colors" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Cores do Overlay</div>
+      <div class="row"><label for="box_color">Cor da Box</label><input type="color" id="box_color" onchange="patchColor('box_color', this.value)"></div>
+      <div class="row"><label for="lines_color">Cor das Linhas</label><input type="color" id="lines_color" onchange="patchColor('lines_color', this.value)"></div>
+      <div class="row"><label for="skeleton_color">Cor do Esqueleto</label><input type="color" id="skeleton_color" onchange="patchColor('skeleton_color', this.value)"></div>
+      <div class="row"><label for="name_color">Cor dos Nomes</label><input type="color" id="name_color" onchange="patchColor('name_color', this.value)"></div>
+      <div class="row"><label for="distance_color">Cor da Distância</label><input type="color" id="distance_color" onchange="patchColor('distance_color', this.value)"></div>
+      <div class="row"><label for="head_dot_color">Cor do Head Dot</label><input type="color" id="head_dot_color" onchange="patchColor('head_dot_color', this.value)"></div>
+      <div class="row"><label for="fov_color">Cor do Círculo FOV</label><input type="color" id="fov_color" onchange="patchColor('fov_color', this.value)"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Gerenciar Configuração</div>
+      <div class="row"><span>Salvar em <code>remote_config.json</code></span><button class="btn" onclick="doAction('save')">Salvar</button></div>
+      <div class="row"><span>Carregar de <code>remote_config.json</code></span><button class="btn" onclick="doAction('load')">Carregar</button></div>
+      <div class="row"><span>Resetar para padrão</span><button class="btn danger" onclick="doAction('reset')">Resetar</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="mobileModal" class="modal-backdrop" onclick="if(event.target===this)closeMobileModal()">
+  <div class="modal-box">
+    <div class="modal-title">Abrir no Celular</div>
+    <div class="modal-sub">Conecte o celular no mesmo Wi-Fi do PC e aponte a câmera para o QR Code ou acesse o link abaixo:</div>
+    <div class="qr-wrap"><canvas id="qrCanvas" width="196" height="196"></canvas></div>
+    <div id="mobileUrlBox" class="url-box">http://127.0.0.1:7777</div>
+    <div style="display:flex;gap:10px;width:100%;justify-content:center;">
+      <button class="btn primary" onclick="copyMobileUrl()">Copiar Link</button>
+      <button class="btn" onclick="closeMobileModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">Salvo</div>
+
+<script>
+let currentConfig = {};
+let currentMobileUrl = '';
+let activeHwid = localStorage.getItem('uch_hwid') || '';
+let _pendingCloudPatch = false;
+
+function isLocalOrigin() {
+  if (window.location.protocol !== 'http:') return false;
+  const h = window.location.hostname;
+  return h === 'localhost' || h === '127.0.0.1' ||
+    /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h);
+}
+
+function supaHeaders(extra) {
+  return Object.assign({
+    'apikey': SUPA_KEY,
+    'Authorization': 'Bearer ' + SUPA_KEY,
+    'Content-Type': 'application/json'
+  }, extra || {});
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function openTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function applyState(state) {
+  const tel = state.telemetry || {};
+  const cfg = state.config || {};
+  currentConfig = cfg;
+  if (tel.lanIp && tel.port) {
+    currentMobileUrl = 'http://' + tel.lanIp + ':' + tel.port;
+  } else {
+    currentMobileUrl = window.location.origin;
+  }
+
+  const dot = document.getElementById('connDot');
+  dot.className = 'dot' + (tel.connected ? ' ok' : '');
+  document.getElementById('connStatus').textContent = tel.status || (tel.connected ? 'Conectado' : 'Aguardando');
+  document.getElementById('playerVal').textContent = tel.playerCount || 0;
+
+  const masterOn = !!(cfg.esp_started && cfg.active_functions);
+  const mBtn = document.getElementById('masterToggleBtn');
+  mBtn.textContent = masterOn ? 'FUNÇÕES ATIVAS (ON)' : 'ATIVAR FUNÇÕES (OFF)';
+  mBtn.classList.toggle('active', masterOn);
+
+  for (const [k, v] of Object.entries(cfg)) {
+    const el = document.getElementById(k);
+    if (!el) continue;
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (el.type === 'range') {
+      el.value = v;
+      const lbl = document.getElementById(k + '_lbl');
+      if (lbl) lbl.textContent = Math.round(v);
+    } else {
+      el.value = v;
+    }
+  }
+}
+
+async function fetchState() {
+  if (!isLocalOrigin()) {
+    if (!activeHwid || _pendingCloudPatch) return;
+    try {
+      const url = SUPA_URL + '/rest/v1/remote_sessions?hwid=eq.' + encodeURIComponent(activeHwid) + '&select=config,telemetry,updated_at';
+      const res = await fetch(url, { headers: supaHeaders(), cache: 'no-store' });
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.length === 0) {
+        applyState({ telemetry: { connected: false, status: 'Aguardando PC', playerCount: 0 }, config: currentConfig });
+        return;
+      }
+      const row = rows[0];
+      const tel = row.telemetry || { connected: false, status: 'PC Offline', playerCount: 0 };
+      const cfg = row.config || {};
+      applyState({ telemetry: tel, config: cfg });
+    } catch (_) {}
+    return;
+  }
+  try {
+    const res = await fetch('/api/state', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    applyState(data);
+  } catch (_) {}
+}
+
+async function sendPatch(obj) {
+  if (!isLocalOrigin()) {
+    if (!activeHwid) { showToast('HWID não autenticado'); return; }
+    _pendingCloudPatch = true;
+    const merged = Object.assign({}, currentConfig, obj);
+    currentConfig = merged;
+    applyState({ telemetry: { connected: document.getElementById('connDot').classList.contains('ok'), status: document.getElementById('connStatus').textContent, playerCount: parseInt(document.getElementById('playerVal').textContent || '0', 10) }, config: merged });
+    try {
+      const url = SUPA_URL + '/rest/v1/remote_sessions?on_conflict=hwid';
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: supaHeaders({ 'Prefer': 'resolution=merge-duplicates,return=representation' }),
+        body: JSON.stringify({
+          hwid: activeHwid,
+          config: merged,
+          updated_at: new Date().toISOString()
+        })
+      });
+      if (!res.ok) showToast('Erro ao sincronizar');
+    } catch (e) {
+      showToast('Erro de conexão');
+    } finally {
+      setTimeout(() => { _pendingCloudPatch = false; }, 250);
+    }
+    return;
+  }
+  try {
+    const res = await fetch('/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(obj)
+    });
+    if (res.ok) {
+      const data = await res.json();
+      applyState(data);
+    }
+  } catch (e) {
+    showToast('Erro de conexão');
+  }
+}
+
+function toggleMaster() {
+  const next = !(currentConfig.esp_started && currentConfig.active_functions);
+  sendPatch({ esp_started: next, active_functions: next });
+}
+function patchBool(k, v) { sendPatch({ [k]: !!v }); }
+function patchInt(k, v) { sendPatch({ [k]: parseInt(v, 10) }); }
+let _rangeTimers = {};
+function patchFloat(k, v, lblId) {
+  const lbl = document.getElementById(lblId);
+  if (lbl) lbl.textContent = Math.round(v);
+  clearTimeout(_rangeTimers[k]);
+  _rangeTimers[k] = setTimeout(() => sendPatch({ [k]: parseFloat(v) }), 60);
+}
+function patchIntRange(k, v, lblId) {
+  const lbl = document.getElementById(lblId);
+  if (lbl) lbl.textContent = Math.round(v);
+  clearTimeout(_rangeTimers[k]);
+  _rangeTimers[k] = setTimeout(() => sendPatch({ [k]: parseInt(v, 10) }), 60);
+}
+function patchColor(k, v) { sendPatch({ [k]: v }); }
+
+async function doAction(action) {
+  if (!isLocalOrigin()) {
+    if (!activeHwid) { showToast('HWID não autenticado'); return; }
+    try {
+      const url = SUPA_URL + '/rest/v1/remote_sessions?hwid=eq.' + encodeURIComponent(activeHwid);
+      const res = await fetch(url, {
+        method: 'PATCH',
+        headers: supaHeaders(),
+        body: JSON.stringify({ pending_action: action, updated_at: new Date().toISOString() })
+      });
+      if (res.ok) showToast('Ação enviada: ' + action);
+      else showToast('Falha ao enviar ação');
+    } catch (_) {
+      showToast('Falha na ação');
+    }
+    return;
+  }
+  try {
+    const res = await fetch('/api/action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.state) applyState(data.state);
+      showToast('Ação: ' + action);
+    }
+  } catch (_) {
+    showToast('Falha na ação');
+  }
+}
+
+const SUPA_URL = 'https://gewshonteowxtdrsehcp.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdld3Nob250ZW93eHRkcnNlaGNwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NjMyMDQsImV4cCI6MjExMjIzOTIwNH0.NTOuKQauW5Ouydwshd4nEbmZkxMuhJ4wiUN_uoXwBOs';
+
+(function initAuth() {
+  const saved = localStorage.getItem('uch_hwid');
+  if (saved) {
+    const inp = document.getElementById('hwidInput');
+    if (inp) inp.value = saved;
+  }
+  if (sessionStorage.getItem('uch_authed') === '1') {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('mainShell').classList.remove('hidden');
+    if (isLocalOrigin() && activeHwid) {
+      fetch('/api/hwid', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hwid: activeHwid })
+      }).catch(() => {});
+    }
+    fetchState();
+  }
+})();
+
+async function verifyLogin() {
+  const inp = document.getElementById('hwidInput');
+  const btn = document.getElementById('loginBtn');
+  const st = document.getElementById('authStatus');
+  const hwid = (inp.value || '').trim();
+  if (!hwid) {
+    st.style.color = '#ff5c6c';
+    st.textContent = 'Digite seu HWID para continuar.';
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'VERIFICANDO...';
+  st.style.color = '#FFB8BE';
+  st.textContent = 'Consultando licença...';
+
+  try {
+    const url = SUPA_URL + '/rest/v1/licenses?hwid=eq.' + encodeURIComponent(hwid) + '&game=eq.Free%20Fire%20Remote';
+    const res = await fetch(url, {
+      headers: {
+        'apikey': SUPA_KEY,
+        'Authorization': 'Bearer ' + SUPA_KEY
+      }
+    });
+    if (!res.ok) {
+      throw new Error('HTTP ' + res.status);
+    }
+    const rows = await res.json();
+    if (!Array.isArray(rows) || rows.length === 0) {
+      st.style.color = '#ff5c6c';
+      st.textContent = 'ID não encontrado ou não liberado para Free Fire Remote.';
+      btn.disabled = false;
+      btn.textContent = 'VERIFICAR E ENTRAR';
+      return;
+    }
+    const lic = rows[0];
+    if (lic.status && lic.status !== 'active') {
+      st.style.color = '#ff5c6c';
+      st.textContent = 'Licença suspensa ou revogada.';
+      btn.disabled = false;
+      btn.textContent = 'VERIFICAR E ENTRAR';
+      return;
+    }
+    if (lic.expires_at) {
+      const expMs = new Date(lic.expires_at).getTime();
+      if (!isNaN(expMs) && expMs <= Date.now()) {
+        st.style.color = '#ff5c6c';
+        st.textContent = 'Sua licença expirou.';
+        btn.disabled = false;
+        btn.textContent = 'VERIFICAR E ENTRAR';
+        return;
+      }
+    }
+
+    activeHwid = hwid;
+    localStorage.setItem('uch_hwid', hwid);
+    sessionStorage.setItem('uch_authed', '1');
+    if (isLocalOrigin()) {
+      fetch('/api/hwid', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hwid })
+      }).catch(() => {});
+    }
+    playIntroThenEnter();
+  } catch (err) {
+    st.style.color = '#ff5c6c';
+    st.textContent = 'Erro de conexão com o servidor de autenticação.';
+    btn.disabled = false;
+    btn.textContent = 'VERIFICAR E ENTRAR';
+  }
+}
+
+function playIntroThenEnter() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  const intro = document.getElementById('introScreen');
+  const vid = document.getElementById('introVideo');
+  intro.classList.add('active');
+  vid.currentTime = 0;
+  const p = vid.play();
+  if (p && typeof p.catch === 'function') {
+    p.catch(() => {
+      vid.muted = true;
+      vid.play().catch(() => finishIntro());
+    });
+  }
+}
+
+function finishIntro() {
+  const intro = document.getElementById('introScreen');
+  const vid = document.getElementById('introVideo');
+  try { vid.pause(); } catch (_) {}
+  intro.classList.remove('active');
+  document.getElementById('mainShell').classList.remove('hidden');
+  fetchState();
+}
+
+function openMobileModal() {
+  const url = currentMobileUrl || window.location.origin;
+  document.getElementById('mobileUrlBox').textContent = url;
+  drawQrToCanvas(document.getElementById('qrCanvas'), url);
+  document.getElementById('mobileModal').classList.add('open');
+}
+function closeMobileModal() {
+  document.getElementById('mobileModal').classList.remove('open');
+}
+function copyMobileUrl() {
+  const url = currentMobileUrl || window.location.origin;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => showToast('Link copiado!'));
+  } else {
+    showToast(url);
+  }
+}
+
+// Minimal offline QR Code encoder (Version 2-4, Byte mode, ECC-L)
+function drawQrToCanvas(canvas, text) {
+  const bytes = Array.from(new TextEncoder().encode(text));
+  const specs = [
+    { ver: 2, size: 25, dataCw: 34, eccCw: 10, align: [18] },
+    { ver: 3, size: 29, dataCw: 55, eccCw: 15, align: [22] },
+    { ver: 4, size: 33, dataCw: 80, eccCw: 20, align: [26] }
+  ];
+  const sp = specs.find(s => bytes.length + 2 <= s.dataCw) || specs[2];
+  const n = sp.size;
+  const mat = Array.from({ length: n }, () => Array(n).fill(null));
+  const res = Array.from({ length: n }, () => Array(n).fill(false));
+
+  function setMod(r, c, v, isRes = true) {
+    if (r >= 0 && r < n && c >= 0 && c < n) { mat[r][c] = v ? 1 : 0; if (isRes) res[r][c] = true; }
+  }
+  function finder(r0, c0) {
+    for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+      const inB = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+      const dark = inB && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+      setMod(r0 + r, c0 + c, dark);
+    }
+  }
+  finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
+  for (let i = 8; i < n - 8; i++) { setMod(6, i, i % 2 === 0); setMod(i, 6, i % 2 === 0); }
+  for (const a of sp.align) {
+    for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) {
+      setMod(a + r, a + c, Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0));
+    }
+  }
+  for (let i = 0; i < 9; i++) {
+    if (i !== 6) { res[8][i] = true; res[i][8] = true; }
+    if (i < 8) { res[8][n - 1 - i] = true; res[n - 1 - i][8] = true; }
+  }
+  setMod(n - 8, 8, 1);
+
+  const bits = [];
+  const pushBits = (v, len) => { for (let i = len - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+  pushBits(4, 4);
+  pushBits(bytes.length, 8);
+  for (const b of bytes) pushBits(b, 8);
+  pushBits(0, Math.min(4, sp.dataCw * 8 - bits.length));
+  while (bits.length % 8 !== 0) bits.push(0);
+  let pad = 0;
+  while (bits.length < sp.dataCw * 8) { pushBits(pad++ % 2 === 0 ? 0xEC : 0x11, 8); }
+
+  const data = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+    data.push(b);
+  }
+
+  const exp = new Uint8Array(512), log = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) { exp[i] = x; exp[i + 255] = x; log[x] = i; x = (x << 1) ^ (x & 128 ? 0x11D : 0); }
+  const gfMul = (a, b) => (a && b) ? exp[log[a] + log[b]] : 0;
+  let gen = [1];
+  for (let i = 0; i < sp.eccCw; i++) {
+    const ng = new Array(gen.length + 1).fill(0);
+    for (let j = 0; j < gen.length; j++) { ng[j] ^= gen[j]; ng[j + 1] ^= gfMul(gen[j], exp[i]); }
+    gen = ng;
+  }
+  const ecc = new Array(sp.eccCw).fill(0);
+  for (const d of data) {
+    const f = d ^ ecc.shift(); ecc.push(0);
+    for (let i = 0; i < sp.eccCw; i++) ecc[i] ^= gfMul(gen[i + 1], f);
+  }
+  const allBits = [];
+  for (const b of data.concat(ecc)) for (let i = 7; i >= 0; i--) allBits.push((b >> i) & 1);
+
+  let bi = 0, up = true;
+  for (let c = n - 1; c > 0; c -= 2) {
+    if (c === 6) c--;
+    for (let i = 0; i < n; i++) {
+      const r = up ? n - 1 - i : i;
+      for (const cc of [c, c - 1]) {
+        if (!res[r][cc]) {
+          const bit = bi < allBits.length ? allBits[bi++] : 0;
+          mat[r][cc] = bit ^ (((r + cc) % 2 === 0) ? 1 : 0);
+        }
+      }
+    }
+    up = !up;
+  }
+
+  // Format info for ECC-L (01) + Mask 0 (000) -> 0x77C4
+  const fmt = 0x77C4;
+  for (let i = 0; i <= 5; i++) { setMod(8, i, (fmt >> (14 - i)) & 1, false); setMod(i, 8, (fmt >> i) & 1, false); }
+  setMod(8, 7, (fmt >> 8) & 1, false); setMod(8, 8, (fmt >> 7) & 1, false); setMod(7, 8, (fmt >> 6) & 1, false);
+  for (let i = 0; i < 8; i++) setMod(8, n - 1 - i, (fmt >> i) & 1, false);
+  for (let i = 0; i < 7; i++) setMod(n - 1 - i, 8, (fmt >> (14 - i)) & 1, false);
+
+  const ctx = canvas.getContext('2d');
+  const scale = Math.floor(canvas.width / (n + 2));
+  const off = Math.floor((canvas.width - n * scale) / 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#000000';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    if (mat[r][c]) ctx.fillRect(off + c * scale, off + r * scale, scale, scale);
+  }
+}
+setInterval(fetchState, 1000);
+</script>
+</body>
+</html>
