@@ -1,4 +1,10 @@
 {
+  "rewrites": [
+    {
+      "source": "/assets/:path*",
+      "destination": "https://cdn.jsdelivr.net/gh/TheScott4m/free-fire-remote@main/assets/:path*"
+    }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",
