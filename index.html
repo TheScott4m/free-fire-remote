@@ -688,9 +688,9 @@
 <div id="mobileModal" class="modal-backdrop" onclick="if(event.target===this)closeMobileModal()">
   <div class="modal-box">
     <div class="modal-title">Abrir no Celular</div>
-    <div class="modal-sub">Conecte o celular no mesmo Wi-Fi do PC e aponte a câmera para o QR Code ou acesse o link abaixo:</div>
+    <div class="modal-sub">Aponte a câmera para o QR Code ou acesse o link abaixo no celular (Wi-Fi ou 4G/5G):</div>
     <div class="qr-wrap"><canvas id="qrCanvas" width="196" height="196"></canvas></div>
-    <div id="mobileUrlBox" class="url-box">http://127.0.0.1:7777</div>
+    <div id="mobileUrlBox" class="url-box">https://free-fire-remote.vercel.app</div>
     <div style="display:flex;gap:10px;width:100%;justify-content:center;">
       <button class="btn primary" onclick="copyMobileUrl()">Copiar Link</button>
       <button class="btn" onclick="closeMobileModal()">Fechar</button>
@@ -1010,8 +1010,10 @@ function finishIntro() {
   fetchState();
 }
 
+const CLOUD_MOBILE_URL = 'https://free-fire-remote.vercel.app';
+
 function openMobileModal() {
-  const url = currentMobileUrl || window.location.origin;
+  const url = CLOUD_MOBILE_URL;
   document.getElementById('mobileUrlBox').textContent = url;
   drawQrToCanvas(document.getElementById('qrCanvas'), url);
   document.getElementById('mobileModal').classList.add('open');
@@ -1020,7 +1022,7 @@ function closeMobileModal() {
   document.getElementById('mobileModal').classList.remove('open');
 }
 function copyMobileUrl() {
-  const url = currentMobileUrl || window.location.origin;
+  const url = CLOUD_MOBILE_URL;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(url).then(() => showToast('Link copiado!'));
   } else {
