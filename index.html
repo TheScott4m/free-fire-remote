@@ -584,6 +584,21 @@
       <div class="row"><label for="silent_miss_chance">Miss Chance (Humanizar)</label><label class="switch"><input type="checkbox" id="silent_miss_chance" onchange="patchBool('silent_miss_chance', this.checked)"><span class="slider-sw"></span></label></div>
       <div class="row"><label for="silent_head_trick">Head Trick</label><label class="switch"><input type="checkbox" id="silent_head_trick" onchange="patchBool('silent_head_trick', this.checked)"><span class="slider-sw"></span></label></div>
     </div>
+
+    <div class="card">
+      <div class="card-title">Proteção Anti-Ban <span class="badge">Shield</span></div>
+      <div class="row"><label for="anti_ban_mode">Modo Anti-Ban (Humanizar Mira)</label><label class="switch"><input type="checkbox" id="anti_ban_mode" onchange="patchBool('anti_ban_mode', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="row"><label for="safe_read_only">Safe Read-Only (Sem Escrita de Memória)</label><label class="switch"><input type="checkbox" id="safe_read_only" onchange="patchBool('safe_read_only', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="row"><label for="anti_ban_hs_cap">Limitar HS (Miss Chance Auto)</label><label class="switch"><input type="checkbox" id="anti_ban_hs_cap" onchange="patchBool('anti_ban_hs_cap', this.checked)"><span class="slider-sw"></span></label></div>
+      <div class="range-wrap">
+        <div class="range-head"><span>Suavização (Smooth)</span><strong id="humanizer_smooth_lbl">6</strong></div>
+        <input type="range" id="humanizer_smooth" min="2" max="20" step="1" oninput="patchFloat('humanizer_smooth', this.value, 'humanizer_smooth_lbl')">
+      </div>
+      <div class="range-wrap">
+        <div class="range-head"><span>Delay de Reação (ms)</span><strong id="anti_ban_reaction_ms_lbl">45</strong></div>
+        <input type="range" id="anti_ban_reaction_ms" min="0" max="250" step="5" oninput="patchIntRange('anti_ban_reaction_ms', this.value, 'anti_ban_reaction_ms_lbl')">
+      </div>
+    </div>
   </div>
 
   <!-- VISUALS TAB -->
