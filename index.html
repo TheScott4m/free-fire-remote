@@ -793,7 +793,10 @@ async function fetchState() {
     if (!res.ok) return;
     const data = await res.json();
     applyState(data);
-  } catch (_) {}
+  } catch (_) {
+    document.getElementById('connDot').className = 'dot';
+    document.getElementById('connStatus').textContent = 'PC Offline';
+  }
 }
 
 async function sendPatch(obj) {
@@ -822,18 +825,25 @@ async function sendPatch(obj) {
     }
     return;
   }
-  try {
-    const res = await fetch('/api/config', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(obj)
-    });
-    if (res.ok) {
-      const data = await res.json();
-      applyState(data);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(obj)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        applyState(data);
+        return;
+      }
+    } catch (e) {
+      if (attempt === 0) {
+        await new Promise(r => setTimeout(r, 120));
+        continue;
+      }
+      showToast('Erro de conexão (verifique se o .exe está aberto)');
     }
-  } catch (e) {
-    showToast('Erro de conexão');
   }
 }
 
